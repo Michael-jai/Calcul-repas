@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Comptes du repas de Noël</title>
+<meta name="claude:search" content="Calculateur en français pour partager le prix du repas de Noël entre familles. On note les achats de chaque famille, la page calcule la part de chacune et qui doit combien à qui. Village enneigé au crépuscule, un chalet par famille qui s'allume quand elle a payé. Partage de frais, comme Tricount.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#24204a;--soft:#5d5a80;--line:#d3d8ea;--red:#c22a3f;--fir:#17604a;--snow:#f4f7fd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.05;margin:0}h2{font-size:32px}p{margin:0}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+input,button{font:inherit;color:inherit}
+input{height:46px;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--red);box-shadow:0 0 0 4px #c22a3f22}
+button{min-height:46px;border-radius:23px;border:1px solid var(--line);background:#fff;padding:0 18px;cursor:pointer;font-weight:800;transition:transform .15s,background .2s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid #e08a1e;outline-offset:2px}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:relative;overflow:hidden;background:linear-gradient(#262a63,#6b4a8c 36%,#ea8f86 66%,#ffd0a8 80%);color:#fff;text-align:center}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.wire{display:block;width:100%;height:56px}
+.wire circle{animation:blink 2.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+h1{font-size:clamp(38px,7vw,52px);padding-top:10px;position:relative}
+.tot{position:relative;margin-top:10px;font-size:17px;font-weight:600}
+.tot b{display:block;font:400 clamp(48px,11vw,76px)/1.1 "Berkshire Swash",Georgia,serif}
+.moon{position:absolute;right:9%;top:84px;width:74px;height:74px;border-radius:50%;background:#fff3d6;box-shadow:inset -12px -8px 0 #f3d9b0}
+@media(max-width:600px){.moon{width:44px;height:44px;top:58px;right:3%}}
+.sled{position:absolute;top:92px;left:0;width:190px;color:#1c1b45;animation:fly 26s linear infinite}
+@keyframes fly{0%{transform:translate(-220px,70px) rotate(-6deg)}45%,100%{transform:translate(105vw,-30px) rotate(-6deg)}}
+.hills{position:relative;display:block;width:100%;height:clamp(110px,17vw,190px);margin-bottom:-1px}
+.land{position:relative;display:flow-root;background:var(--snow);color:var(--ink)}
+#vil{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;margin-top:clamp(-120px,-10vw,-70px);padding-bottom:26px;position:relative}
+.h{width:clamp(98px,27vw,164px);line-height:1.2;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:translateY(30px) scale(.6);opacity:0}}
+.h svg{display:block;width:100%;overflow:visible}
+.h .win{fill:#3a3763;transition:fill .8s}.h.on .win{fill:#ffd873}
+.h .halo{opacity:0;transition:opacity .8s}.h.on .halo{opacity:.4}
+.h .smoke{opacity:0}.h.on .smoke{animation:smoke 3.6s infinite}.h.on .smoke:nth-of-type(2){animation-delay:1.8s}
+@keyframes smoke{0%{opacity:0;transform:translateY(8px)}30%{opacity:.8}100%{opacity:0;transform:translate(14px,-26px)}}
+.h span{display:block;font-weight:800;font-size:15px;margin-top:6px;overflow-wrap:anywhere}
+.h b{display:block;font-size:20px;margin-top:2px}.h small{font-size:13px;color:var(--soft)}
+.p{color:var(--fir)}.m{color:var(--red)}
+</style>
+<header>
+<svg class="wire" id="wire" aria-hidden="true"></svg>
+<div class="moon"></div>
+<svg class="sled" viewBox="0 0 190 50" fill="currentColor" aria-hidden="true"><path d="M4 24q0 14 16 14h26q12 0 14-18l-8 0q-3 9-12 9H22q-8 0-9-9z"/><path d="M4 45h50q10 0 10-8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="33" cy="10" r="6"/><path d="M23 29q0-14 10-14t10 14zM12 27q-6-14 4-18 10 6 7 18z"/><path d="M44 20 176 20" stroke="currentColor" fill="none"/><g id="deer"><path d="M94 20q10-4 20 0l5-9 7 1-1 4-5 1-3 9-3 2 4 12-2 1-6-11-9 0-7 10-2-1 4-12z"/><path d="M119 11q-6-4-5-9m3 5 4-5" fill="none" stroke="currentColor" stroke-width="1.6"/></g><use href="#deer" x="48"/></svg>
+<div class="w"><h1>Le repas de Noël</h1>
+<div class="tot"><b class="num" id="total">0,00 €</b><p id="parttxt"></p></div></div>
+<svg class="hills" viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true"><path fill="#a878a5" d="M0 120 150 40l110 60L430 10l170 100L760 30l150 80 130-60 160 70v90H0z"/><path fill="#fff" opacity=".7" d="m430 10 60 36-30-4-24 14-26-16-28 8zM760 30l46 25-26-2-18 12-24-14-22 6zM150 40l38 21-22 0-18 10-32-13z"/><path fill="#c9c6e6" d="M0 130Q200 70 420 120t420-20 360 20v80H0z"/><path fill="#f4f7fd" d="M0 160Q300 100 620 150t580-14v60H0z"/></svg>
+<div class="land"><div class="w" id="vil"></div></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+</header>
+
+<style>
+main{display:grid;gap:44px;padding-block:26px 80px!important}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}aside{position:sticky;top:20px;align-self:start}}
+fieldset{border:0;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:6px;color:var(--soft)}
+fieldset label{flex:1 1 150px;position:relative}fieldset input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
+fieldset span{display:grid;place-items:center;min-height:48px;padding:6px 12px;text-align:center;border:1px solid var(--line);border-radius:24px;background:#fff;font-weight:800;line-height:1.2;transition:background .25s,color .25s}
+fieldset :checked+span{background:var(--fir);border-color:var(--fir);color:#fff}
+fieldset :focus-visible+span{outline:3px solid #e08a1e;outline-offset:2px}
+.fam{background:#fff;border-radius:22px;padding:16px;margin-top:16px;box-shadow:0 3px 0 #d3d8ea}
+.new{animation:pop .45s cubic-bezier(.3,1.4,.5,1) both}
+.top,.row,.pers{display:flex;gap:8px;align-items:center}
+.top i{flex:none;width:18px;height:18px;border-radius:50%}
+.top input{font-weight:800;font-size:19px;border-color:transparent}
+.x{flex:none;width:44px;padding:0;font-size:22px;font-weight:400;border-color:transparent;color:var(--soft);background:none}
+.pers{margin-top:8px}.pers button{width:46px;padding:0;font-size:20px}.pers b{min-width:2ch;text-align:center}
+.row{margin-top:8px}.row .a{flex:0 0 104px;text-align:right}.row .bad{border-color:var(--red);outline:1px solid var(--red)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+#addf{width:100%;margin-top:18px}#st{color:var(--soft);font-size:14px;margin-top:14px}
+</style>
+<main class="w">
+<section>
+<h2>Les achats de chaque famille</h2>
+<fieldset><legend>Comment partager le total ?</legend>
+<label><input type="radio" name="mode" id="mf" value="f"><span>Même part par famille</span></label>
+<label><input type="radio" name="mode" id="mp" value="p"><span>Selon le nombre de personnes</span></label>
+</fieldset>
+<div id="fams"></div>
+<button id="addf">Ajouter une famille</button>
+<p id="st" role="status">Chargement…</p>
+</section>
+
+<style>
+.t{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-top:14px;padding:16px 18px 8px;border-radius:18px;background:var(--red);color:#fff;transition:background .5s}
+.t>*{position:relative}.t p{font-size:17px;overflow-wrap:anywhere}.t b.num{font:400 28px "Berkshire Swash",serif}
+.t label{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.t input{width:22px;height:22px;accent-color:#17604a}
+.t.ok{background:var(--fir)}
+#res{margin-bottom:18px}#res>.say{padding:16px 0;color:var(--soft)}#res>.yes{font:400 24px/1.2 "Berkshire Swash",serif;color:var(--fir)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.how{color:var(--soft);font-size:15px;margin-top:12px}
+#txt{width:100%;height:170px;margin-top:12px;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+#toast{position:fixed;z-index:9;inset:auto 16px 16px;margin:auto;max-width:440px;background:var(--ink);color:#fff;border-radius:18px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px}
+#toast button{background:none;border-color:#ffffff66}
+</style>
+<aside>
+<h2>Qui doit quoi à qui</h2>
+<div id="res"></div>
+<div class="acts"><button class="main" id="send" hidden>Envoyer les comptes</button><button id="copy">Copier le résumé</button><button id="reset">Remettre à zéro</button></div>
+<p class="how" id="how" hidden>Chaque famille note ses achats sur son téléphone, puis envoie son lien. En ouvrant les liens reçus, la page réunit tous les achats.</p>
+<textarea id="txt" hidden readonly aria-label="Texte à copier"></textarea>
+</aside>
+</main>
+<div id="toast" hidden role="status"><span></span><button id="undo">Annuler</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),KEY="noel-repas",clone=o=>JSON.parse(JSON.stringify(o)),WEB=!window.claude;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const id=()=>Math.random().toString(36).slice(2,9);
+const eur=c=>(c/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const COL=["#c22a3f","#2f7f86","#d9812b","#5a4a9c","#3f7d4a","#b4527f","#34659d","#8a5a3c"];
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const newA=()=>({id:id(),quoi:"",prix:""}),newFam=()=>({id:id(),nom:"",pers:4,t:0,achats:[newA()]});
+const fresh=()=>({t:0,mode:"f",mt:0,fams:[newFam(),newFam(),newFam()],ok:{},del:{}});
+const fix=s=>{s.ok=s.ok||{};s.del=s.del||{};s.mt=s.mt||0;s.fams.forEach(f=>{f.t=f.t||0;if(!f.achats.length)f.achats.push(newA())});return s};
+// prix en centimes ; null si illisible
+const cents=s=>{s=String(s).replace(/[\s€]/g,"").replace(",",".");if(!s)return 0;return /^\d*\.?\d{0,2}$/.test(s)&&s!=="."?Math.round(+s*100):null};
+function calc(S){
+  const F=S.fams.map((f,i)=>({id:f.id,nom:f.nom.trim()||"Famille "+(i+1),w:S.mode==="p"?f.pers:1,paye:f.achats.reduce((s,a)=>s+(cents(a.prix)||0),0)}));
+  const total=F.reduce((s,f)=>s+f.paye,0),W=F.reduce((s,f)=>s+f.w,0)||1;
+  F.forEach(f=>f.part=Math.floor(total*f.w/W));
+  const r=total-F.reduce((s,f)=>s+f.part,0);[...F].sort((a,b)=>total*b.w%W-total*a.w%W).slice(0,r).forEach(f=>f.part++);
+  F.forEach(f=>f.solde=f.paye-f.part);
+  const B=F.map(f=>({f,s:f.solde})),T=[];
+  for(;;){B.sort((a,b)=>a.s-b.s);const d=B[0],c=B[B.length-1];if(!d||d.s>=0||c.s<=0)break;
+    const m=Math.min(-d.s,c.s);T.push({de:d.f,a:c.f,m,k:d.f.id+">"+c.f.id+":"+m});d.s+=m;c.s-=m}
+  return{F,total,W,T};
+}
+const isOk=k=>S.ok[k]>0;
+let S=fresh(),ref=null,ro=false,prev=null,timer,busy=false,again=false,pending=null;
+try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.fams)S=fix(l)}catch(e){}
+
+// --- lien qui contient les comptes (site public, sans serveur)
+const pack=S=>{const j=JSON.stringify([1,S.mode,S.mt,S.fams.map(f=>[f.id,f.nom,f.pers,f.t,f.achats.filter(a=>a.quoi||a.prix).map(a=>[a.id,a.quoi,a.prix])]),S.ok,S.del]);
+  return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+function unpack(h){const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+  if(j[0]!==1||!Array.isArray(j[3]))throw 0;const s=(x,n)=>String(x??"").slice(0,n),n=x=>+x||0,o=x=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,n(v)]));
+  return fix({mode:j[1]==="p"?"p":"f",mt:n(j[2]),fams:j[3].slice(0,60).map(f=>({id:s(f[0],20),nom:s(f[1],40),pers:Math.max(1,Math.round(n(f[2]))),t:n(f[3]),achats:f[4].slice(0,200).map(a=>({id:s(a[0],20),quoi:s(a[1],80),prix:s(a[2],14)}))})),ok:o(j[4]),del:o(j[5])})}
+const vide=f=>!f.nom.trim()&&f.achats.every(a=>!a.quoi&&!a.prix);
+// pour chaque famille, la saisie la plus récente gagne
+function merge(A,B){const M=clone(A);M.fams=M.fams.filter(f=>!vide(f));
+  for(const k in B.del)M.del[k]=Math.max(M.del[k]||0,B.del[k]);
+  for(const f of B.fams){const i=M.fams.findIndex(x=>x.id===f.id);if(i<0)M.fams.push(clone(f));else if(f.t>M.fams[i].t)M.fams[i]=clone(f)}
+  M.fams=M.fams.filter(f=>!(M.del[f.id]>=f.t&&M.del[f.id]));
+  for(const k in B.ok)if(Math.abs(B.ok[k])>Math.abs(M.ok[k]||0))M.ok[k]=B.ok[k];
+  if(B.mt>M.mt){M.mode=B.mode;M.mt=B.mt}
+  return M}
+function fromHash(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!WEB||!m)return;
+  history.replaceState(null,"",location.pathname);
+  try{const old=clone(S);S=merge(S,unpack(m[1]));drawFams();changed();toast("Comptes reçus et ajoutés",old)}catch(e){toast("Ce lien est incomplet. Demande à le recevoir de nouveau.")}}
+
+// --- village
+const seen=new Set(),houses=new Map();
+const house=c=>`<svg viewBox="0 0 120 112" aria-hidden="true"><ellipse class="halo" cx="60" cy="84" rx="62" ry="32" fill="#ffd873"/><circle class="smoke" cx="88" cy="8" r="7" fill="#fff"/><circle class="smoke" cx="91" cy="3" r="5" fill="#fff"/><path fill="#6b4650" d="M82 14h13v30H82z"/><path fill="#fff" d="M79 10h19v7H79z"/><path fill="${c}" d="M20 54h80v52H20z"/><path fill="#0002" d="M76 54h24v52H76z"/><path fill="#4a3350" d="M60 14 8 60h104z"/><path fill="#fff" stroke="#b9c2e2" stroke-width="1.5" d="M60 8 4 58q3 8 10 3 5 7 12-1 7 6 12-3 6 7 12-1 6 6 11 0 6 6 12 0 6 7 12 1 6 7 12 0 7 7 11 0 6 3 8-2z"/><path fill="#4a3350" d="M50 78q10-10 20 0v28H50z"/><circle cx="60" cy="85" r="5" fill="none" stroke="#4fa36f" stroke-width="3"/><circle cx="60" cy="90" r="1.8" fill="#ff5b6b"/><path class="win" d="M27 72h16v16H27zM77 72h16v16H77z"/><path stroke="#fff" stroke-width="2" d="M35 72v16M27 80h16M85 72v16M77 80h16M25 90h20M75 90h20"/><path fill="#fff" d="M8 106q26-8 52-1t52 1v6H8z"/></svg>`;
+function village(F){
+  for(const[k,e]of houses)if(!F.some(f=>f.id===k)){e.remove();houses.delete(k)}
+  F.forEach((f,i)=>{let e=houses.get(f.id);
+    if(!e){e=document.createElement("div");e.className="h";e.style.animationDelay=i*70+"ms";e.innerHTML=house(COL[i%8])+"<span></span><b class=num></b><small></small>";houses.set(f.id,e)}
+    if($("vil").children[i]!==e)$("vil").insertBefore(e,$("vil").children[i]||null);
+    e.classList.toggle("on",f.paye>0);e.children[1].textContent=f.nom;e.children[2].textContent=eur(Math.abs(f.solde));
+    e.children[2].className="num "+(f.solde<0?"m":"p");e.children[3].textContent=f.solde<0?"à payer":f.solde>0?"à recevoir":"à jour"})}
+let shown=0,raf;
+function count(v){cancelAnimationFrame(raf);if(calm||document.hidden){shown=v;$("total").textContent=eur(v);return}
+  const a=shown,t0=performance.now(),go=t=>{const p=Math.min(1,Math.max(0,(t-t0)/600));shown=Math.round(a+(v-a)*(1-(1-p)**3));$("total").textContent=eur(shown);if(p<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+
+function drawFams(){
+  $("mf").checked=S.mode==="f";$("mp").checked=S.mode==="p";
+  const cls=k=>{const n=!seen.has(k);seen.add(k);return n?" new":""};
+  $("fams").innerHTML=S.fams.map((f,i)=>`<div class="fam${cls(f.id)}" data-f="${esc(f.id)}">
+<div class="top"><i style="background:${COL[i%8]}"></i><input id="n-${esc(f.id)}" data-k="nom" maxlength="40" value="${esc(f.nom)}" placeholder="Famille ${i+1}" aria-label="Nom de la famille ${i+1}"><button class="x" data-do="delf" aria-label="Supprimer cette famille">×</button></div>
+${S.mode==="p"?`<div class="pers"><button data-do="moins" aria-label="Une personne de moins">−</button><b class="num">${+f.pers||1}</b><button data-do="plus" aria-label="Une personne de plus">+</button><span>${f.pers>1?"personnes":"personne"}</span></div>`:""}
+${f.achats.map(a=>`<div class="row${cls(a.id)}" data-a="${esc(a.id)}"><input id="q-${esc(a.id)}" data-k="quoi" maxlength="80" value="${esc(a.quoi)}" placeholder="Dinde, vin, bûche…" aria-label="Achat"><input class="a num" id="p-${esc(a.id)}" data-k="prix" inputmode="decimal" maxlength="14" value="${esc(a.prix)}" placeholder="0,00 €" aria-label="Prix en euros"><button class="x" data-do="dela" aria-label="Supprimer cet achat">×</button></div>`).join("")}
+<div class="foot"><button data-do="adda">Ajouter un achat</button><span>Payé : <b class="num" data-paye></b></span></div></div>`).join("");
+  drawCalc();
+}
+function drawCalc(){
+  const{F,total,W,T}=calc(S);count(total);
+  $("parttxt").textContent=!F.length?"":S.mode==="f"?"soit "+eur(Math.round(total/F.length))+" par famille":"soit "+eur(Math.round(total/W))+" par personne";
+  village(F);
+  document.querySelectorAll("[data-paye]").forEach((e,i)=>e.textContent=eur(F[i].paye));
+  document.querySelectorAll("[data-k=prix]").forEach(e=>{const b=cents(e.value)===null;e.classList.toggle("bad",b);e.setAttribute("aria-invalid",b)});
+  const all=T.length&&T.every(t=>isOk(t.k));
+  $("res").innerHTML=T.length?T.map(t=>`<div class="t ${isOk(t.k)?"ok":""}"><p><b>${esc(t.de.nom)}</b> doit à <b>${esc(t.a.nom)}</b></p><b class="num">${eur(t.m)}</b><label><input type="checkbox" id="ok-${esc(t.k)}" data-ok="${esc(t.k)}" ${isOk(t.k)?"checked":""} ${ro?"disabled":""}>Remboursé</label></div>`).join("")+(all?`<p class="say yes">Tout est réglé. Joyeux Noël !</p>`:""):`<p class="say">${total?"Tout le monde est à jour, personne ne doit rien.":"Note les achats et leur prix : les remboursements s’affichent ici."}</p>`;
+  return all;
+}
+const stat=t=>$("st").textContent=t;
+function changed(){
+  S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(ref){stat("Enregistrement…");clearTimeout(timer);timer=setTimeout(push,700)}
+}
+async function push(){
+  if(busy){again=true;return}busy=true;
+  try{await ref.set(clone(S));stat("Enregistré.")}
+  catch(e){
+    if(/perm|denied|forbid|unauthor/i.test((e&&e.code||"")+" "+(e&&e.message||""))){
+      ro=true;try{localStorage.removeItem(KEY);const s=await ref.get();if(s.exists)S=fix(clone(s.data()))}catch(_){}
+      drawFams();lock();stat("Lecture seule : seul le propriétaire de la page peut modifier les comptes.")
+    }else stat("Pas enregistré en ligne. Tes données restent sur cet appareil.")}
+  busy=false;if(again){again=false;push()}
+}
+const lock=()=>document.querySelectorAll("section input,section button,#reset").forEach(e=>e.disabled=ro);
+function toast(t,old){prev=old||null;$("toast").firstElementChild.textContent=t;$("undo").hidden=!old;$("toast").hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").hidden=true,8000)}
+
+const fam=e=>S.fams.find(f=>f.id===e.closest("[data-f]").dataset.f),touch=f=>f.t=Date.now();
+$("fams").addEventListener("input",e=>{const k=e.target.dataset.k,f=fam(e.target);if(!k)return;
+  if(k==="nom")f.nom=e.target.value;else f.achats.find(a=>a.id===e.target.closest("[data-a]").dataset.a)[k]=e.target.value;
+  touch(f);drawCalc();changed()});
+function addA(f){const a=newA();f.achats.push(a);touch(f);drawFams();changed();$("q-"+a.id).focus()}
+$("fams").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.dataset.k)return;e.preventDefault();
+  if(e.target.dataset.k==="quoi")e.target.nextElementSibling.focus();else if(e.target.dataset.k==="prix")addA(fam(e.target))});
+$("fams").addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b)return;const f=fam(b),d=b.dataset.do,old=clone(S);
+  if(d==="adda")return addA(f);
+  touch(f);
+  if(d==="plus")f.pers++;if(d==="moins")f.pers=Math.max(1,f.pers-1);
+  if(d==="delf"){S.fams=S.fams.filter(x=>x!==f);S.del[f.id]=Date.now();toast("Famille supprimée",old)}
+  if(d==="dela"){const i=b.closest("[data-a]").dataset.a;f.achats=f.achats.filter(a=>a.id!==i);toast("Achat supprimé",old)}
+  drawFams();changed();
+  if(d==="plus"||d==="moins")document.querySelector(`[data-f="${f.id}"] [data-do=${d}]`).focus()});
+for(const i of["mf","mp"])$(i).addEventListener("change",e=>{S.mode=e.target.value;S.mt=Date.now();drawFams();changed()});
+$("addf").addEventListener("click",()=>{const f=newFam();touch(f);S.fams.push(f);drawFams();changed();$("n-"+f.id).focus()});
+$("res").addEventListener("change",e=>{const k=e.target.dataset.ok;if(!k)return;S.ok[k]=e.target.checked?Date.now():-Date.now();const all=drawCalc();changed();if(all&&e.target.checked!==false)party();$("ok-"+k)?.focus({preventScroll:true})});
+$("reset").addEventListener("click",()=>{const old=clone(S),n=Date.now();S.fams.forEach(f=>{f.achats=[newA()];f.t=n});for(const k in S.ok)S.ok[k]=-n;drawFams();changed();toast("Achats remis à zéro",old)});
+$("undo").addEventListener("click",()=>{if(prev){const n=Date.now();S=prev;prev=null;S.fams.forEach(f=>{f.t=n;delete S.del[f.id]});drawFams();changed()}$("toast").hidden=true});
+async function clip(t,b,done){const was=b.textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent=done;setTimeout(()=>b.textContent=was,2500)}
+  catch(e){$("txt").value=t;$("txt").hidden=false;$("txt").focus();$("txt").select()}}
+$("copy").addEventListener("click",()=>{
+  const{F,total,T}=calc(S);clip(["Repas de Noël : "+eur(total),"",...F.map(f=>`${f.nom} : a payé ${eur(f.paye)}, sa part ${eur(f.part)}`),"",...(T.length?T.map(x=>`${x.de.nom} doit ${eur(x.m)} à ${x.a.nom}${isOk(x.k)?" (remboursé)":""}`):["Personne ne doit rien."])].join("\n"),$("copy"),"Résumé copié")});
+$("send").addEventListener("click",async()=>{const url=location.href.split("#")[0]+"#c="+pack(S);
+  if(navigator.share)try{return await navigator.share({title:"Repas de Noël",text:"Les comptes du repas de Noël",url})}catch(e){if(e.name==="AbortError")return}
+  clip(url,$("send"),"Lien copié")});
+
+function take(d){if(!d||!d.fams||d.t<=S.t)return;
+  if($("fams").contains(document.activeElement)&&document.activeElement.dataset.k){pending=d;return}
+  S=fix(clone(d));drawFams();lock()}
+$("fams").addEventListener("focusout",()=>setTimeout(()=>{if(pending){const d=pending;pending=null;take(d)}},0));
+
+// --- guirlande, neige, confettis
+const wire=()=>{const w=$("wire").clientWidth,n=Math.max(3,Math.round(w/190)),s=w/n;let d="M0 4",c="";
+  for(let i=0;i<n;i++){d+=`q${s/2} 60 ${s} 0`;for(let j=1;j<6;j++){const u=j/6;c+=`<circle cx="${(i+u)*s}" cy="${8+120*u*(1-u)}" r="6" fill="${["#ff6b6b","#ffd873","#7fe0b0","#8fc7ff"][(i*5+j)%4]}" style="animation-delay:${-(i*5+j)*.37}s"/>`}}
+  $("wire").innerHTML=`<path d="${d}" fill="none" stroke="#1c1b45" stroke-width="2"/>${c}`};
+const cv=$("snow"),cx=cv.getContext("2d");let fl=[],cf=[],vis=true;
+const size=()=>{const r=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;cx.setTransform(r,0,0,r,0,0);
+  fl=Array.from({length:Math.min(120,cv.clientWidth/7|0)},()=>({x:Math.random()*cv.clientWidth,y:Math.random()*cv.clientHeight,r:1+Math.random()*2.6,p:Math.random()*6}));wire()};
+let last=0;
+function tick(t){requestAnimationFrame(tick);const d=Math.min(50,t-last)/16;last=t;if(!vis)return;
+  const w=cv.clientWidth,h=cv.clientHeight;cx.clearRect(0,0,w,h);cx.fillStyle="#fff";cx.beginPath();
+  for(const f of fl){f.y+=f.r*.35*d;f.x+=Math.sin(t/1400+f.p)*.3*d;if(f.y>h){f.y=-5;f.x=Math.random()*w}cx.moveTo(f.x+f.r,f.y);cx.arc(f.x,f.y,f.r,0,7)}cx.fill();
+  cf=cf.filter(c=>c.y<h+10);for(const c of cf){c.vy+=.12*d;c.x+=c.vx*d;c.y+=c.vy*d;cx.fillStyle=c.c;cx.fillRect(c.x,c.y,8,5+4*Math.sin(t/90+c.x))}}
+function party(){if(calm)return;scrollTo({top:0,behavior:"smooth"});const w=cv.clientWidth;for(let i=0;i<140;i++)cf.push({x:w/2,y:200,vx:(Math.random()-.5)*w/50,vy:-3-Math.random()*6,c:COL[i%8]})}
+const ro1=new ResizeObserver(size);ro1.observe(cv);
+if(!calm){new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);requestAnimationFrame(tick)}
+
+drawFams();
+if(WEB){$("send").hidden=$("how").hidden=false;stat("Tes achats restent enregistrés sur cet appareil.");fromHash();addEventListener("hashchange",fromHash)}
+else{
+const sec=document.querySelector("section");sec.inert=true;
+let open=false;const go=t=>{if(!open){open=true;sec.inert=false}stat(t)};
+const LOCAL="Tes données restent sur cet appareil.";
+const wait=setTimeout(()=>go(LOCAL),10000);
+(async()=>{try{
+  const db=window.claude?.use?await claude.use("db"):null;
+  if(!db){clearTimeout(wait);return go(LOCAL)}
+  const r=db.doc("repas/noel"),s=await r.get();clearTimeout(wait);
+  if(s.exists)take(s.data());else if(s.metadata?.fromCache)return go(LOCAL);
+  ref=r;go("Tes changements s’enregistrent tout seuls.");
+  if(S.t&&(!s.exists||s.data().t<S.t))push();
+  r.onSnapshot(x=>{if(x.exists&&!x.metadata?.fromCache)take(x.data())},()=>{});
+}catch(e){clearTimeout(wait);go(LOCAL)}})();}
+}</script></body></html>
