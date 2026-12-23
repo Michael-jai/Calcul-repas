@@ -78,8 +78,10 @@ fieldset :focus-visible+span{outline:3px solid #e08a1e;outline-offset:2px}
 .pers{margin-top:8px}.pers button{width:46px;padding:0;font-size:20px}.pers b{min-width:2ch;text-align:center}
 .row{margin-top:8px}.row .a{flex:0 0 104px;text-align:right}.row .bad{border-color:var(--red);outline:1px solid var(--red)}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
+#warn{background:var(--red);color:#fff;font-weight:800;border-radius:18px;padding:14px 18px;margin-top:20px}
 #addf{width:100%;margin-top:18px}#st{color:var(--soft);font-size:14px;margin-top:14px}
 </style>
+<div class="w"><p id="warn" role="alert" hidden></p></div>
 <main class="w">
 <section>
 <h2>Les achats de chaque famille</h2>
@@ -198,7 +200,7 @@ function drawCalc(){
   $("res").innerHTML=T.length?T.map(t=>`<div class="t ${isOk(t.k)?"ok":""}"><p><b>${esc(t.de.nom)}</b> doit à <b>${esc(t.a.nom)}</b></p><b class="num">${eur(t.m)}</b><label><input type="checkbox" id="ok-${esc(t.k)}" data-ok="${esc(t.k)}" ${isOk(t.k)?"checked":""} ${ro?"disabled":""}>Remboursé</label></div>`).join("")+(all?`<p class="say yes">Tout est réglé. Joyeux Noël !</p>`:""):`<p class="say">${total?"Tout le monde est à jour, personne ne doit rien.":"Note les achats et leur prix : les remboursements s’affichent ici."}</p>`;
   return all;
 }
-const stat=t=>$("st").textContent=t;
+const stat=t=>$("st").textContent=t,warn=t=>{$("warn").textContent=t;$("warn").hidden=!t};
 function changed(){
   S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(ROOM){stat("Enregistrement…");clearTimeout(timer);timer=setTimeout(sync,600)}
@@ -221,16 +223,16 @@ function remote(d){d=d||{};const L=[];for(const k in d.fams||{})try{L.push(JSON.
 async function sync(){
   if(busy){again=true;return}busy=true;
   try{
-    const g=await fetch(API,{cache:"no-store"});if(!g.ok)throw 0;
+    const g=await fetch(API,{cache:"no-store"});if(!g.ok)throw g.status;
     const R=remote(await g.json()),M=merge(S,R),P={},by=Object.fromEntries(R.fams.map(f=>[f.id,f]));
     for(const f of M.fams)if(!by[f.id]||f.t>by[f.id].t)P["fams/"+f.id]=JSON.stringify(f);
     for(const f of R.fams)if(M.del[f.id]>=f.t)P["fams/"+f.id]=null;
     for(const k in M.del)if(M.del[k]>(R.del[k]||0))P["del/"+k]=M.del[k];
     for(const k in M.ok)if(Math.abs(M.ok[k])>Math.abs(R.ok[k]||0))P["ok/"+k]=M.ok[k];
     if(M.mt>R.mt){P.mode=M.mode;P.mt=M.mt}
-    if(Object.keys(P).length){const w=await fetch(API,{method:"PATCH",body:JSON.stringify(P)});if(!w.ok)throw 0}
-    show(R);stat("Enregistré et partagé avec toutes les familles.");clearTimeout(sync.r)
-  }catch(e){stat("Pas de connexion : tes achats sont gardés ici et partiront dès que possible.");clearTimeout(sync.r);sync.r=setTimeout(sync,8000)}
+    if(Object.keys(P).length){const w=await fetch(API,{method:"PATCH",body:JSON.stringify(P)});if(!w.ok)throw w.status}
+    show(R);warn("");stat("Enregistré et partagé avec toutes les familles.");clearTimeout(sync.r)
+  }catch(e){warn(e===401||e===403?"Rien n’est partagé : la base refuse l’accès. Les règles Firebase ne sont pas publiées.":e===404?"Rien n’est partagé : la base Firebase est introuvable.":"Rien n’est partagé pour l’instant : la base est injoignable. Vérifie ta connexion, un VPN ou un bloqueur de publicité.");stat("Pas de connexion : tes achats sont gardés ici et partiront dès que possible.");clearTimeout(sync.r);sync.r=setTimeout(sync,8000)}
   busy=false;if(again){again=false;sync()}
 }
 function show(R){
@@ -300,6 +302,7 @@ if(WEB){$("send").hidden=$("how").hidden=false;stat("Tes achats restent enregist
     stat("Connexion aux comptes partagés…");sync();
     const es=new EventSource(API);for(const v of["put","patch"])es.addEventListener(v,()=>sync());
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",()=>sync())}
+  else if(DB)warn("Tu n’es pas sur le lien des comptes partagés : ce que tu notes ici reste sur ton appareil. Ouvre le lien complet reçu, celui qui contient « #r= ».");
   addEventListener("hashchange",()=>/[#&]r=/.test(location.hash)&&!location.hash.includes(ROOM||"-")?location.reload():fromHash())}
 else{
 const sec=document.querySelector("section");sec.inert=true;
