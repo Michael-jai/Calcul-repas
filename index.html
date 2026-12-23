@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Comptes du repas de Noël</title>
-<meta name="claude:search" content="Calculateur en français pour partager le prix du repas de Noël entre familles. On note les achats de chaque famille, la page calcule la part de chacune et qui doit combien à qui. Village enneigé au crépuscule, un chalet par famille qui s'allume quand elle a payé. Partage de frais, comme Tricount.">
+<meta name="claude:search" content="Calculateur en français pour partager le prix du repas de Noël entre familles. On note les achats de chaque famille et qui les partage, la page calcule la part de chacune et qui doit combien à qui. Village enneigé au crépuscule, un chalet par famille qui s'allume quand elle a payé. Partage de frais, comme Tricount.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;600;800&display=swap">
@@ -77,6 +77,11 @@ fieldset :focus-visible+span{outline:3px solid #e08a1e;outline-offset:2px}
 .x{flex:none;width:44px;padding:0;font-size:22px;font-weight:400;border-color:transparent;color:var(--soft);background:none}
 .pers{margin-top:8px}.pers button{width:46px;padding:0;font-size:20px}.pers b{min-width:2ch;text-align:center}
 .row{margin-top:8px}.row .a{flex:0 0 104px;text-align:right}.row .bad{border-color:var(--red);outline:1px solid var(--red)}
+.who{margin:4px 0 12px}.who>button{border:0;background:none;padding:0 4px;min-height:44px;font-weight:600;font-size:15px;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:4px;line-height:1.3}
+.who>.some{color:var(--red);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;background:var(--snow);border-radius:16px;padding:12px;animation:pop .3s both}.chips p{flex:1 0 100%;font-size:15px}
+.chips button{line-height:1.2;padding:6px 14px}.chips [aria-pressed=true]{background:var(--fir);border-color:var(--fir);color:#fff}.chips [aria-pressed=true]::before{content:"✓ "}
+.chips [aria-pressed=false]{color:var(--soft);text-decoration:line-through}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:12px}
 #warn{background:var(--red);color:#fff;font-weight:800;border-radius:18px;padding:14px 18px;margin-top:20px}
 #addf{width:100%;margin-top:18px}#st{color:var(--soft);font-size:14px;margin-top:14px}
@@ -131,11 +136,16 @@ const fresh=()=>({t:0,mode:"f",mt:0,fams:[newFam(),newFam(),newFam()],ok:{},del:
 const fix=s=>{s.ok=s.ok||{};s.del=s.del||{};s.mt=s.mt||0;s.fams.forEach(f=>{f.t=f.t||0;if(!f.achats.length)f.achats.push(newA())});return s};
 // prix en centimes ; null si illisible
 const cents=s=>{s=String(s).replace(/[\s€]/g,"").replace(",",".");if(!s)return 0;return /^\d*\.?\d{0,2}$/.test(s)&&s!=="."?Math.round(+s*100):null};
+// a.pour = familles qui partagent l'achat ; absent = toutes
+const who=(S,a)=>{const I=S.fams.map((f,i)=>i),p=(a.pour||[]).length?I.filter(i=>a.pour.includes(S.fams[i].id)):I;return p.length?p:I};
 function calc(S){
   const F=S.fams.map((f,i)=>({id:f.id,nom:f.nom.trim()||"Famille "+(i+1),w:S.mode==="p"?f.pers:1,paye:f.achats.reduce((s,a)=>s+(cents(a.prix)||0),0)}));
   const total=F.reduce((s,f)=>s+f.paye,0),W=F.reduce((s,f)=>s+f.w,0)||1;
-  F.forEach(f=>f.part=Math.floor(total*f.w/W));
-  const r=total-F.reduce((s,f)=>s+f.part,0);[...F].sort((a,b)=>total*b.w%W-total*a.w%W).slice(0,r).forEach(f=>f.part++);
+  // chaque achat est partagé entre les familles choisies, puis on arrondit au centime sans rien perdre
+  F.forEach(f=>f.x=0);
+  S.fams.forEach(f=>f.achats.forEach(a=>{const c=cents(a.prix)||0;if(!c)return;const G=who(S,a).map(i=>F[i]),w=G.reduce((s,g)=>s+g.w,0);G.forEach(g=>g.x+=c*g.w/w)}));
+  F.forEach(f=>{f.part=Math.floor(f.x+1e-6);f.x=Math.max(0,f.x-f.part)});
+  const r=total-F.reduce((s,f)=>s+f.part,0);[...F].sort((a,b)=>Math.abs(b.x-a.x)<1e-6?0:b.x-a.x).slice(0,r).forEach(f=>f.part++);
   F.forEach(f=>f.solde=f.paye-f.part);
   const B=F.map(f=>({f,s:f.solde})),T=[];
   for(;;){B.sort((a,b)=>a.s-b.s);const d=B[0],c=B[B.length-1];if(!d||d.s>=0||c.s<=0)break;
@@ -147,11 +157,11 @@ let S=fresh(),ref=null,ro=false,prev=null,timer,busy=false,again=false,pending=n
 try{const l=JSON.parse(localStorage.getItem(KEY));if(l&&l.fams)S=fix(l)}catch(e){}
 
 // --- lien qui contient les comptes (site public, sans serveur)
-const pack=S=>{const j=JSON.stringify([1,S.mode,S.mt,S.fams.map(f=>[f.id,f.nom,f.pers,f.t,f.achats.filter(a=>a.quoi||a.prix).map(a=>[a.id,a.quoi,a.prix])]),S.ok,S.del]);
+const pack=S=>{const j=JSON.stringify([1,S.mode,S.mt,S.fams.map(f=>[f.id,f.nom,f.pers,f.t,f.achats.filter(a=>a.quoi||a.prix).map(a=>[a.id,a.quoi,a.prix,a.pour])]),S.ok,S.del]);
   return btoa(String.fromCharCode(...new TextEncoder().encode(j))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 function unpack(h){const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
   if(j[0]!==1||!Array.isArray(j[3]))throw 0;const s=(x,n)=>String(x??"").slice(0,n),n=x=>+x||0,o=x=>Object.fromEntries(Object.entries(x||{}).map(([k,v])=>[k,n(v)]));
-  return fix({mode:j[1]==="p"?"p":"f",mt:n(j[2]),fams:j[3].slice(0,60).map(f=>({id:s(f[0],20),nom:s(f[1],40),pers:Math.max(1,Math.round(n(f[2]))),t:n(f[3]),achats:f[4].slice(0,200).map(a=>({id:s(a[0],20),quoi:s(a[1],80),prix:s(a[2],14)}))})),ok:o(j[4]),del:o(j[5])})}
+  return fix({mode:j[1]==="p"?"p":"f",mt:n(j[2]),fams:j[3].slice(0,60).map(f=>({id:s(f[0],20),nom:s(f[1],40),pers:Math.max(1,Math.round(n(f[2]))),t:n(f[3]),achats:f[4].slice(0,200).map(a=>({id:s(a[0],20),quoi:s(a[1],80),prix:s(a[2],14),...(Array.isArray(a[3])&&a[3].length?{pour:a[3].slice(0,60).map(x=>s(x,20))}:{})}))})),ok:o(j[4]),del:o(j[5])})}
 const vide=f=>!f.nom.trim()&&f.achats.every(a=>!a.quoi&&!a.prix);
 // pour chaque famille, la saisie la plus récente gagne
 function merge(A,B){const M=clone(A);M.fams=M.fams.filter(f=>!vide(f));
@@ -186,15 +196,24 @@ function drawFams(){
   $("fams").innerHTML=S.fams.map((f,i)=>`<div class="fam${cls(f.id)}" data-f="${esc(f.id)}">
 <div class="top"><i style="background:${COL[i%8]}"></i><input id="n-${esc(f.id)}" data-k="nom" maxlength="40" value="${esc(f.nom)}" placeholder="Famille ${i+1}" aria-label="Nom de la famille ${i+1}"><button class="x" data-do="delf" aria-label="Supprimer cette famille">×</button></div>
 ${S.mode==="p"?`<div class="pers"><button data-do="moins" aria-label="Une personne de moins">−</button><b class="num">${+f.pers||1}</b><button data-do="plus" aria-label="Une personne de plus">+</button><span>${f.pers>1?"personnes":"personne"}</span></div>`:""}
-${f.achats.map(a=>`<div class="row${cls(a.id)}" data-a="${esc(a.id)}"><input id="q-${esc(a.id)}" data-k="quoi" maxlength="80" value="${esc(a.quoi)}" placeholder="Dinde, vin, bûche…" aria-label="Achat"><input class="a num" id="p-${esc(a.id)}" data-k="prix" inputmode="decimal" maxlength="14" value="${esc(a.prix)}" placeholder="0,00 €" aria-label="Prix en euros"><button class="x" data-do="dela" aria-label="Supprimer cet achat">×</button></div>`).join("")}
-<div class="foot"><button data-do="adda">Ajouter un achat</button><span>Payé : <b class="num" data-paye></b></span></div></div>`).join("");
+${f.achats.map(a=>`<div class="row${cls(a.id)}" data-a="${esc(a.id)}"><input id="q-${esc(a.id)}" data-k="quoi" maxlength="80" value="${esc(a.quoi)}" placeholder="Dinde, vin, bûche…" aria-label="Achat"><input class="a num" id="p-${esc(a.id)}" data-k="prix" inputmode="decimal" maxlength="14" value="${esc(a.prix)}" placeholder="0,00 €" aria-label="Prix en euros"><button class="x" data-do="dela" aria-label="Supprimer cet achat">×</button></div><div class="who" data-w="${esc(a.id)}"></div>`).join("")}
+<div class="foot"><button data-do="adda">Ajouter un achat</button><span>Payé : <b class="num" data-paye></b> · Sa part : <b class="num" data-part></b></span></div></div>`).join("");
   drawCalc();
 }
+let openA=null;
+function drawWho(F){
+  const keep=document.activeElement?.id;
+  S.fams.forEach(f=>f.achats.forEach(a=>{const e=document.querySelector(`[data-w="${CSS.escape(a.id)}"]`);if(!e)return;
+    e.hidden=!a.quoi.trim()&&!a.prix;const w=who(S,a),all=w.length===F.length,op=openA===a.id;
+    e.innerHTML=`<button id="w-${esc(a.id)}" data-who aria-expanded="${op}" class="${all?"":"some"}" ${ro?"disabled":""}>Partagé par ${all?"toutes les familles":esc(w.map(i=>F[i].nom).join(", "))}</button>`+(op?`<div class="chips" role="group" aria-label="Familles qui partagent cet achat"><p>Décoche les familles qui n’en prennent pas.</p>${F.map((g,i)=>`<button id="c-${esc(a.id)}-${esc(g.id)}" data-chip="${i}" aria-pressed="${w.includes(i)}">${esc(g.nom)}</button>`).join("")}<button class="main" data-who>Terminé</button></div>`:"")}));
+  if(keep&&/^[wc]-/.test(keep)&&document.activeElement.id!==keep)$(keep)?.focus({preventScroll:true})}
 function drawCalc(){
   const{F,total,W,T}=calc(S);count(total);
-  $("parttxt").textContent=!F.length?"":S.mode==="f"?"soit "+eur(Math.round(total/F.length))+" par famille":"soit "+eur(Math.round(total/W))+" par personne";
+  $("parttxt").textContent=!F.length?"":S.fams.some(f=>f.achats.some(a=>cents(a.prix)&&who(S,a).length<F.length))?"certains achats ne sont partagés que par quelques familles":S.mode==="f"?"soit "+eur(Math.round(total/F.length))+" par famille":"soit "+eur(Math.round(total/W))+" par personne";
   village(F);
   document.querySelectorAll("[data-paye]").forEach((e,i)=>e.textContent=eur(F[i].paye));
+  document.querySelectorAll("[data-part]").forEach((e,i)=>e.textContent=eur(F[i].part));
+  drawWho(F);
   document.querySelectorAll("[data-k=prix]").forEach(e=>{const b=cents(e.value)===null;e.classList.toggle("bad",b);e.setAttribute("aria-invalid",b)});
   const all=T.length&&T.every(t=>isOk(t.k));
   $("res").innerHTML=T.length?T.map(t=>`<div class="t ${isOk(t.k)?"ok":""}"><p><b>${esc(t.de.nom)}</b> doit à <b>${esc(t.a.nom)}</b></p><b class="num">${eur(t.m)}</b><label><input type="checkbox" id="ok-${esc(t.k)}" data-ok="${esc(t.k)}" ${isOk(t.k)?"checked":""} ${ro?"disabled":""}>Remboursé</label></div>`).join("")+(all?`<p class="say yes">Tout est réglé. Joyeux Noël !</p>`:""):`<p class="say">${total?"Tout le monde est à jour, personne ne doit rien.":"Note les achats et leur prix : les remboursements s’affichent ici."}</p>`;
@@ -219,7 +238,7 @@ async function push(){
 // --- comptes partagés : on lit, on fusionne, on n'écrit que ce qui est plus récent ici
 const API=DB.replace(/\/+$/,"")+"/repas/"+ROOM+".json";
 function remote(d){d=d||{};const L=[];for(const k in d.fams||{})try{L.push(JSON.parse(d.fams[k]))}catch(e){}
-  return fix({mode:d.mode==="p"?"p":"f",mt:+d.mt||0,ok:d.ok||{},del:d.del||{},fams:L.filter(f=>f&&f.id&&Array.isArray(f.achats)).map(f=>({id:String(f.id),nom:String(f.nom??""),pers:+f.pers||1,t:+f.t||0,o:+f.o||0,achats:f.achats.map(a=>({id:String(a.id),quoi:String(a.quoi??""),prix:String(a.prix??"")}))}))})}
+  return fix({mode:d.mode==="p"?"p":"f",mt:+d.mt||0,ok:d.ok||{},del:d.del||{},fams:L.filter(f=>f&&f.id&&Array.isArray(f.achats)).map(f=>({id:String(f.id),nom:String(f.nom??""),pers:+f.pers||1,t:+f.t||0,o:+f.o||0,achats:f.achats.map(a=>({id:String(a.id),quoi:String(a.quoi??""),prix:String(a.prix??""),...(Array.isArray(a.pour)&&a.pour.length?{pour:a.pour.map(String)}:{})}))}))})}
 async function sync(){
   if(busy){again=true;return}busy=true;
   try{
@@ -251,6 +270,13 @@ $("fams").addEventListener("input",e=>{const k=e.target.dataset.k,f=fam(e.target
 function addA(f){const a=newA();f.achats.push(a);touch(f);drawFams();changed();$("q-"+a.id).focus()}
 $("fams").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.dataset.k)return;e.preventDefault();
   if(e.target.dataset.k==="quoi")e.target.nextElementSibling.focus();else if(e.target.dataset.k==="prix")addA(fam(e.target))});
+$("fams").addEventListener("click",e=>{const b=e.target.closest("[data-who],[data-chip]");if(!b)return;
+  const f=fam(b),i=b.closest("[data-w]").dataset.w,a=f.achats.find(x=>x.id===i);
+  if("who"in b.dataset){openA=openA===i?null:i;drawCalc();$("w-"+i).focus({preventScroll:true});return}
+  const w=who(S,a),n=+b.dataset.chip,v=w.includes(n)?w.filter(x=>x!==n):[...w,n].sort((x,y)=>x-y);
+  if(!v.length)return toast("Il faut au moins une famille pour partager cet achat.");
+  if(v.length===S.fams.length)delete a.pour;else a.pour=v.map(x=>S.fams[x].id);
+  touch(f);drawCalc();changed()});
 $("fams").addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b)return;const f=fam(b),d=b.dataset.do,old=clone(S);
   if(d==="adda")return addA(f);
   touch(f);
@@ -268,7 +294,7 @@ async function clip(t,b,done){const was=b.textContent;
   try{await navigator.clipboard.writeText(t);b.textContent=done;setTimeout(()=>b.textContent=was,2500)}
   catch(e){$("txt").value=t;$("txt").hidden=false;$("txt").focus();$("txt").select()}}
 $("copy").addEventListener("click",()=>{
-  const{F,total,T}=calc(S);clip(["Repas de Noël : "+eur(total),"",...F.map(f=>`${f.nom} : a payé ${eur(f.paye)}, sa part ${eur(f.part)}`),"",...(T.length?T.map(x=>`${x.de.nom} doit ${eur(x.m)} à ${x.a.nom}${isOk(x.k)?" (remboursé)":""}`):["Personne ne doit rien."])].join("\n"),$("copy"),"Résumé copié")});
+  const{F,total,T}=calc(S);clip(["Repas de Noël : "+eur(total),"",...F.map(f=>`${f.nom} : a payé ${eur(f.paye)}, sa part ${eur(f.part)}`),...(L=>L.length?["","Achats partagés par quelques familles :",...L]:[])(S.fams.flatMap(f=>f.achats.filter(a=>cents(a.prix)&&who(S,a).length<F.length).map(a=>`${a.quoi.trim()||"Achat"} (${eur(cents(a.prix))}) : ${who(S,a).map(i=>F[i].nom).join(", ")}`))),"",...(T.length?T.map(x=>`${x.de.nom} doit ${eur(x.m)} à ${x.a.nom}${isOk(x.k)?" (remboursé)":""}`):["Personne ne doit rien."])].join("\n"),$("copy"),"Résumé copié")});
 $("send").addEventListener("click",async()=>{const url=location.href.split("#")[0]+(ROOM?"#r="+ROOM:"#c="+pack(S));
   if(navigator.share)try{return await navigator.share({title:"Repas de Noël",text:"Les comptes du repas de Noël",url})}catch(e){if(e.name==="AbortError")return}
   clip(url,$("send"),"Lien copié")});
