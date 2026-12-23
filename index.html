@@ -115,13 +115,16 @@ fieldset :focus-visible+span{outline:3px solid #e08a1e;outline-offset:2px}
 <div id="toast" hidden role="status"><span></span><button id="undo">Annuler</button></div>
 
 <script>{
-const $=i=>document.getElementById(i),KEY="noel-repas",clone=o=>JSON.parse(JSON.stringify(o)),WEB=!window.claude;
+// adresse de la base Firebase (Realtime Database) ; vide = achats gardés sur l'appareil seulement
+const DB="https://calcul-repas-default-rtdb.europe-west1.firebasedatabase.app";
+const HASH=location.hash,ROOM=DB&&!window.claude?(/[#&]r=(\w{20,40})/.exec(HASH)||[])[1]||(()=>{try{return HASH?"":localStorage.getItem("noel-room")||""}catch(e){return""}})():"";
+const $=i=>document.getElementById(i),KEY="noel-repas"+(ROOM&&"-"+ROOM),clone=o=>JSON.parse(JSON.stringify(o)),WEB=!window.claude;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const id=()=>Math.random().toString(36).slice(2,9);
 const eur=c=>(c/100).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 const COL=["#c22a3f","#2f7f86","#d9812b","#5a4a9c","#3f7d4a","#b4527f","#34659d","#8a5a3c"];
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const newA=()=>({id:id(),quoi:"",prix:""}),newFam=()=>({id:id(),nom:"",pers:4,t:0,achats:[newA()]});
+const newA=()=>({id:id(),quoi:"",prix:""}),newFam=()=>({id:id(),nom:"",pers:4,t:0,o:Date.now(),achats:[newA()]});
 const fresh=()=>({t:0,mode:"f",mt:0,fams:[newFam(),newFam(),newFam()],ok:{},del:{}});
 const fix=s=>{s.ok=s.ok||{};s.del=s.del||{};s.mt=s.mt||0;s.fams.forEach(f=>{f.t=f.t||0;if(!f.achats.length)f.achats.push(newA())});return s};
 // prix en centimes ; null si illisible
@@ -155,10 +158,11 @@ function merge(A,B){const M=clone(A);M.fams=M.fams.filter(f=>!vide(f));
   M.fams=M.fams.filter(f=>!(M.del[f.id]>=f.t&&M.del[f.id]));
   for(const k in B.ok)if(Math.abs(B.ok[k])>Math.abs(M.ok[k]||0))M.ok[k]=B.ok[k];
   if(B.mt>M.mt){M.mode=B.mode;M.mt=B.mt}
+  M.fams.sort((a,b)=>(a.o||0)-(b.o||0));
   return M}
-function fromHash(){const m=/^#c=([\w-]+)$/.exec(location.hash);if(!WEB||!m)return;
-  history.replaceState(null,"",location.pathname);
-  try{const old=clone(S);S=merge(S,unpack(m[1]));drawFams();changed();toast("Comptes reçus et ajoutés",old)}catch(e){toast("Ce lien est incomplet. Demande à le recevoir de nouveau.")}}
+function fromHash(){const m=/^#(?:r=\w+&)?c=([\w-]+)$/.exec(location.hash);if(!WEB||!m)return;
+  history.replaceState(null,"",location.pathname+(ROOM&&"#r="+ROOM));
+  try{const old=clone(S);S=merge(S,unpack(m[1]));drawFams();changed();if(!ROOM)toast("Comptes reçus et ajoutés",old)}catch(e){toast("Ce lien est incomplet. Demande à le recevoir de nouveau.")}}
 
 // --- village
 const seen=new Set(),houses=new Map();
@@ -197,7 +201,8 @@ function drawCalc(){
 const stat=t=>$("st").textContent=t;
 function changed(){
   S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  if(ref){stat("Enregistrement…");clearTimeout(timer);timer=setTimeout(push,700)}
+  if(ROOM){stat("Enregistrement…");clearTimeout(timer);timer=setTimeout(sync,600)}
+  else if(ref){stat("Enregistrement…");clearTimeout(timer);timer=setTimeout(push,700)}
 }
 async function push(){
   if(busy){again=true;return}busy=true;
@@ -209,10 +214,35 @@ async function push(){
     }else stat("Pas enregistré en ligne. Tes données restent sur cet appareil.")}
   busy=false;if(again){again=false;push()}
 }
+// --- comptes partagés : on lit, on fusionne, on n'écrit que ce qui est plus récent ici
+const API=DB.replace(/\/+$/,"")+"/repas/"+ROOM+".json";
+function remote(d){d=d||{};const L=[];for(const k in d.fams||{})try{L.push(JSON.parse(d.fams[k]))}catch(e){}
+  return fix({mode:d.mode==="p"?"p":"f",mt:+d.mt||0,ok:d.ok||{},del:d.del||{},fams:L.filter(f=>f&&f.id&&Array.isArray(f.achats)).map(f=>({id:String(f.id),nom:String(f.nom??""),pers:+f.pers||1,t:+f.t||0,o:+f.o||0,achats:f.achats.map(a=>({id:String(a.id),quoi:String(a.quoi??""),prix:String(a.prix??"")}))}))})}
+async function sync(){
+  if(busy){again=true;return}busy=true;
+  try{
+    const g=await fetch(API,{cache:"no-store"});if(!g.ok)throw 0;
+    const R=remote(await g.json()),M=merge(S,R),P={},by=Object.fromEntries(R.fams.map(f=>[f.id,f]));
+    for(const f of M.fams)if(!by[f.id]||f.t>by[f.id].t)P["fams/"+f.id]=JSON.stringify(f);
+    for(const f of R.fams)if(M.del[f.id]>=f.t)P["fams/"+f.id]=null;
+    for(const k in M.del)if(M.del[k]>(R.del[k]||0))P["del/"+k]=M.del[k];
+    for(const k in M.ok)if(Math.abs(M.ok[k])>Math.abs(R.ok[k]||0))P["ok/"+k]=M.ok[k];
+    if(M.mt>R.mt){P.mode=M.mode;P.mt=M.mt}
+    if(Object.keys(P).length){const w=await fetch(API,{method:"PATCH",body:JSON.stringify(P)});if(!w.ok)throw 0}
+    show(R);stat("Enregistré et partagé avec toutes les familles.");clearTimeout(sync.r)
+  }catch(e){stat("Pas de connexion : tes achats sont gardés ici et partiront dès que possible.");clearTimeout(sync.r);sync.r=setTimeout(sync,8000)}
+  busy=false;if(again){again=false;sync()}
+}
+function show(R){
+  const M=merge(S,R);if(!M.fams.length)return;
+  if(JSON.stringify([M.fams,M.ok,M.mode])===JSON.stringify([S.fams,S.ok,S.mode])){S.del=M.del;return}
+  if($("fams").contains(document.activeElement)&&document.activeElement.dataset.k){pending=R;return}
+  S=M;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  drawFams()}
 const lock=()=>document.querySelectorAll("section input,section button,#reset").forEach(e=>e.disabled=ro);
 function toast(t,old){prev=old||null;$("toast").firstElementChild.textContent=t;$("undo").hidden=!old;$("toast").hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").hidden=true,8000)}
 
-const fam=e=>S.fams.find(f=>f.id===e.closest("[data-f]").dataset.f),touch=f=>f.t=Date.now();
+const fam=e=>S.fams.find(f=>f.id===e.closest("[data-f]").dataset.f),touch=f=>f.t=Math.max(Date.now(),(f.t||0)+1);
 $("fams").addEventListener("input",e=>{const k=e.target.dataset.k,f=fam(e.target);if(!k)return;
   if(k==="nom")f.nom=e.target.value;else f.achats.find(a=>a.id===e.target.closest("[data-a]").dataset.a)[k]=e.target.value;
   touch(f);drawCalc();changed()});
@@ -223,7 +253,7 @@ $("fams").addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(
   if(d==="adda")return addA(f);
   touch(f);
   if(d==="plus")f.pers++;if(d==="moins")f.pers=Math.max(1,f.pers-1);
-  if(d==="delf"){S.fams=S.fams.filter(x=>x!==f);S.del[f.id]=Date.now();toast("Famille supprimée",old)}
+  if(d==="delf"){S.fams=S.fams.filter(x=>x!==f);S.del[f.id]=f.t;toast("Famille supprimée",old)}
   if(d==="dela"){const i=b.closest("[data-a]").dataset.a;f.achats=f.achats.filter(a=>a.id!==i);toast("Achat supprimé",old)}
   drawFams();changed();
   if(d==="plus"||d==="moins")document.querySelector(`[data-f="${f.id}"] [data-do=${d}]`).focus()});
@@ -237,14 +267,14 @@ async function clip(t,b,done){const was=b.textContent;
   catch(e){$("txt").value=t;$("txt").hidden=false;$("txt").focus();$("txt").select()}}
 $("copy").addEventListener("click",()=>{
   const{F,total,T}=calc(S);clip(["Repas de Noël : "+eur(total),"",...F.map(f=>`${f.nom} : a payé ${eur(f.paye)}, sa part ${eur(f.part)}`),"",...(T.length?T.map(x=>`${x.de.nom} doit ${eur(x.m)} à ${x.a.nom}${isOk(x.k)?" (remboursé)":""}`):["Personne ne doit rien."])].join("\n"),$("copy"),"Résumé copié")});
-$("send").addEventListener("click",async()=>{const url=location.href.split("#")[0]+"#c="+pack(S);
+$("send").addEventListener("click",async()=>{const url=location.href.split("#")[0]+(ROOM?"#r="+ROOM:"#c="+pack(S));
   if(navigator.share)try{return await navigator.share({title:"Repas de Noël",text:"Les comptes du repas de Noël",url})}catch(e){if(e.name==="AbortError")return}
   clip(url,$("send"),"Lien copié")});
 
 function take(d){if(!d||!d.fams||d.t<=S.t)return;
   if($("fams").contains(document.activeElement)&&document.activeElement.dataset.k){pending=d;return}
   S=fix(clone(d));drawFams();lock()}
-$("fams").addEventListener("focusout",()=>setTimeout(()=>{if(pending){const d=pending;pending=null;take(d)}},0));
+$("fams").addEventListener("focusout",()=>setTimeout(()=>{if(pending){const d=pending;pending=null;ROOM?show(d):take(d)}},0));
 
 // --- guirlande, neige, confettis
 const wire=()=>{const w=$("wire").clientWidth,n=Math.max(3,Math.round(w/190)),s=w/n;let d="M0 4",c="";
@@ -263,7 +293,14 @@ const ro1=new ResizeObserver(size);ro1.observe(cv);
 if(!calm){new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);requestAnimationFrame(tick)}
 
 drawFams();
-if(WEB){$("send").hidden=$("how").hidden=false;stat("Tes achats restent enregistrés sur cet appareil.");fromHash();addEventListener("hashchange",fromHash)}
+if(WEB){$("send").hidden=$("how").hidden=false;stat("Tes achats restent enregistrés sur cet appareil.");fromHash();
+  if(ROOM){try{localStorage.setItem("noel-room",ROOM)}catch(e){}
+    history.replaceState(null,"",location.pathname+"#r="+ROOM);
+    $("send").textContent="Inviter une famille";$("how").textContent="Tout le monde utilise le même lien : chaque famille note ses achats, et chacun voit les comptes à jour. Garde ce lien entre vous.";
+    stat("Connexion aux comptes partagés…");sync();
+    const es=new EventSource(API);for(const v of["put","patch"])es.addEventListener(v,()=>sync());
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",()=>sync())}
+  addEventListener("hashchange",()=>/[#&]r=/.test(location.hash)&&!location.hash.includes(ROOM||"-")?location.reload():fromHash())}
 else{
 const sec=document.querySelector("section");sec.inert=true;
 let open=false;const go=t=>{if(!open){open=true;sec.inert=false}stat(t)};
